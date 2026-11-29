@@ -132,6 +132,27 @@ python src/plot_metrics.py
 Evaluation writes `evaluation_summary.json`, `classification_report.csv`, and
 a confusion matrix to `outputs/evaluation/`.
 
+## Multispectral Prediction API
+
+The API and Streamlit UI use the 13-band `SmallCNN`. The checkpoint is not
+included in the repository. Set `EUROSAT_MS_CHECKPOINT_PATH` to a compatible
+checkpoint before starting; without it the API starts but `/predict` returns
+HTTP 503. Input format, preprocessing, monitoring thresholds, and commands are
+documented in [API_DESIGN.md](API_DESIGN.md).
+
+In a PowerShell terminal, configure and launch the API:
+
+```powershell
+$env:EUROSAT_MS_CHECKPOINT_PATH = "C:\path\to\best_model.pth"
+uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+In a second terminal, launch the UI:
+
+```powershell
+streamlit run app/streamlit_app.py
+```
+
 > **Baseline metrics:** the files under `outputs/baseline/` and
 > `outputs/evaluation/` were produced in earlier development and copied here.
 > Treat the recorded numbers as historical until training is re-run locally.
