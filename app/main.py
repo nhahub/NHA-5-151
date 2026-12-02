@@ -1,5 +1,11 @@
 import os
+import sys
 from contextlib import asynccontextmanager
+from pathlib import Path
+
+project_root = str(Path(__file__).resolve().parent.parent)
+if project_root not in sys.path:
+    sys.path.insert(0, project_root)
 
 from fastapi import FastAPI, HTTPException, Request
 
@@ -30,7 +36,7 @@ async def lifespan(application):
     else:
         try:
             application.state.predictor = load_predictor(checkpoint_path)
-        except FileNotFoundError as exc:
+        except (FileNotFoundError, ValueError, RuntimeError, OSError) as exc:
             application.state.model_error = str(exc)
 
     yield

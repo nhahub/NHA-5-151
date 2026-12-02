@@ -128,6 +128,22 @@ def test_predict_rejects_invalid_base64_or_non_npy_payload(
     assert invalid_npy.status_code == 422
 
 
+def test_invalid_checkpoint_is_reported_as_degraded(monkeypatch, tmp_path):
+    _configure_monitor(monkeypatch, tmp_path)
+    checkpoint_path = tmp_path / "invalid-checkpoint.pth"
+    checkpoint_path.write_text("not a torch checkpoint", encoding="utf-8")
+    monkeypatch.setenv("EUROSAT_MS_CHECKPOINT_PATH", str(checkpoint_path))
+
+    with TestClient(create_app()) as client:
+        health = client.get("/health")
+        prediction = client.post("/predict", json=_image_payload())
+
+    assert health.status_code == 200
+    assert health.json()["model_loaded"] is False
+    assert "Could not read the checkpoint" in health.json()["detail"]
+    assert prediction.status_code == 503
+
+
 def test_inference_uses_checkpoint_weights_and_logs_prediction(
     monkeypatch, tmp_path
 ):

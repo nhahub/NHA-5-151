@@ -108,13 +108,18 @@ def load_predictor(checkpoint_path):
         raise FileNotFoundError(f"Checkpoint not found: {path}")
 
     try:
-        checkpoint = torch.load(
-            path,
-            map_location="cpu",
-            weights_only=True,
-        )
-    except TypeError:
-        checkpoint = torch.load(path, map_location="cpu")
+        try:
+            checkpoint = torch.load(
+                path,
+                map_location="cpu",
+                weights_only=True,
+            )
+        except TypeError:
+            checkpoint = torch.load(path, map_location="cpu")
+    except Exception as exc:
+        raise ModelContractError(
+            f"Could not read the checkpoint: {exc}"
+        ) from exc
 
     if not isinstance(checkpoint, dict):
         raise ModelContractError("Checkpoint must contain a metadata dictionary.")
@@ -132,8 +137,21 @@ def load_predictor(checkpoint_path):
         )
 
     classes = checkpoint.get("classes")
+    if isinstance(classes, dict):
+        try:
+            classes = [
+                classes[key]
+                for key in sorted(classes, key=lambda key: int(key))
+            ]
+        except (KeyError, TypeError, ValueError):
+            classes = None
+    elif isinstance(classes, (list, tuple)):
+        classes = list(classes)
+    else:
+        classes = None
+
     if (
-        not isinstance(classes, (list, tuple))
+        not isinstance(classes, list)
         or not classes
         or any(not isinstance(name, str) or not name for name in classes)
         or len(set(classes)) != len(classes)
@@ -149,6 +167,11 @@ def load_predictor(checkpoint_path):
         )
 
     model = SmallCNN(num_classes=len(classes), in_channels=CHANNELS)
-    model.load_state_dict(state_dict)
+    try:
+        model.load_state_dict(state_dict)
+    except (RuntimeError, TypeError, ValueError) as exc:
+        raise ModelContractError(
+            f"Checkpoint model weights do not match the model contract: {exc}"
+        ) from exc
     model.eval()
     return ModelPredictor(model, classes)
