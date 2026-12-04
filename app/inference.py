@@ -27,42 +27,62 @@ class ModelContractError(ValueError):
     """Raised when a checkpoint does not match the trained MS model contract."""
 
 
-def decode_multispectral_npy(image_base64, layout):
+def decode_multispectral_upload(image_base64, layout):
     try:
         encoded_image = base64.b64decode(image_base64, validate=True)
     except (binascii.Error, ValueError) as exc:
         raise ValueError("image_base64 must contain valid base64.") from exc
 
-    if not encoded_image.startswith(b"\x93NUMPY"):
-        raise ValueError("image_base64 must encode a NumPy .npy file.")
+    if encoded_image.startswith(b"\x93NUMPY"):
+        try:
+            image = np.load(BytesIO(encoded_image), allow_pickle=False)
+        except (EOFError, OSError, ValueError) as exc:
+            raise ValueError(
+                "image_base64 does not contain a valid .npy array."
+            ) from exc
 
-    try:
-        image = np.load(BytesIO(encoded_image), allow_pickle=False)
-    except (EOFError, OSError, ValueError) as exc:
-        raise ValueError("image_base64 does not contain a valid .npy array.") from exc
+        if not isinstance(image, np.ndarray):
+            raise ValueError("The .npy file must contain one numeric array.")
+        if image.dtype.kind not in "iuf":
+            raise ValueError("The .npy array must contain real numeric values.")
 
-    if not isinstance(image, np.ndarray):
-        raise ValueError("The .npy file must contain one numeric array.")
-    if image.dtype.kind not in "iuf":
-        raise ValueError("The .npy array must contain real numeric values.")
+        if layout == "CHW":
+            expected_shape = (CHANNELS, IMAGE_HEIGHT, IMAGE_WIDTH)
+            if image.shape != expected_shape:
+                raise ValueError(
+                    f"Expected a CHW 13-band array with shape {expected_shape}; "
+                    f"got {image.shape}."
+                )
+        elif layout == "HWC":
+            expected_shape = (IMAGE_HEIGHT, IMAGE_WIDTH, CHANNELS)
+            if image.shape != expected_shape:
+                raise ValueError(
+                    f"Expected an HWC 13-band array with shape {expected_shape}; "
+                    f"got {image.shape}."
+                )
+            image = np.transpose(image, (2, 0, 1))
+        else:
+            raise ValueError("layout must be either CHW or HWC.")
+    else:
+        from rasterio.io import MemoryFile
 
-    if layout == "CHW":
+        try:
+            with MemoryFile(encoded_image) as memory_file:
+                with memory_file.open() as dataset:
+                    image = dataset.read()
+        except (OSError, ValueError) as exc:
+            raise ValueError(
+                "image_base64 must encode a valid 13-band GeoTIFF or .npy file."
+            ) from exc
+
+        if image.dtype.kind not in "iuf":
+            raise ValueError("The TIFF must contain real numeric values.")
         expected_shape = (CHANNELS, IMAGE_HEIGHT, IMAGE_WIDTH)
         if image.shape != expected_shape:
             raise ValueError(
-                f"Expected a CHW 13-band array with shape {expected_shape}; "
+                f"Expected a 13-band TIFF with shape {expected_shape}; "
                 f"got {image.shape}."
             )
-    elif layout == "HWC":
-        expected_shape = (IMAGE_HEIGHT, IMAGE_WIDTH, CHANNELS)
-        if image.shape != expected_shape:
-            raise ValueError(
-                f"Expected an HWC 13-band array with shape {expected_shape}; "
-                f"got {image.shape}."
-            )
-        image = np.transpose(image, (2, 0, 1))
-    else:
-        raise ValueError("layout must be either CHW or HWC.")
 
     return image
 

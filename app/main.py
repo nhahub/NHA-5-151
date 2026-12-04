@@ -9,7 +9,7 @@ if project_root not in sys.path:
 
 from fastapi import FastAPI, HTTPException, Request
 
-from app.inference import decode_multispectral_npy, load_predictor
+from app.inference import decode_multispectral_upload, load_predictor
 from app.monitoring import PredictionMonitor
 from app.schemas import (
     HealthResponse,
@@ -62,7 +62,7 @@ def create_app():
     @application.post("/predict", response_model=PredictionResponse)
     def predict(payload: PredictionRequest, request: Request):
         try:
-            image = decode_multispectral_npy(
+            image = decode_multispectral_upload(
                 payload.image_base64,
                 payload.layout,
             )

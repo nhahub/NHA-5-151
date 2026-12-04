@@ -12,8 +12,8 @@ class PredictionRequest(BaseModel):
     image_base64: str = Field(
         min_length=1,
         description=(
-            "Standard base64 encoding of a NumPy .npy numeric array with "
-            "shape 13x64x64 (CHW) or 64x64x13 (HWC)."
+            "Standard base64 encoding of a NumPy .npy array with shape "
+            "13x64x64 (CHW) or 64x64x13 (HWC), or a 13-band 64x64 GeoTIFF."
         ),
     )
     layout: Literal["CHW", "HWC"] = Field(

@@ -26,6 +26,27 @@ def _image_payload(channels=13, layout="CHW"):
     }
 
 
+def _tif_payload(channels=13):
+    from rasterio.io import MemoryFile
+
+    image = np.zeros((channels, 64, 64), dtype=np.uint16)
+    with MemoryFile() as memory_file:
+        with memory_file.open(
+            driver="GTiff",
+            height=64,
+            width=64,
+            count=channels,
+            dtype=image.dtype,
+        ) as dataset:
+            dataset.write(image)
+        encoded_image = memory_file.read()
+
+    return {
+        "image_base64": base64.b64encode(encoded_image).decode("ascii"),
+        "layout": "CHW",
+    }
+
+
 def _write_controlled_checkpoint(path):
     classes = ["class_a", "class_b"]
     model = SmallCNN(num_classes=len(classes), in_channels=13)
@@ -101,6 +122,27 @@ def test_predict_rejects_non_13_band_input(monkeypatch, tmp_path):
     _configure_monitor(monkeypatch, tmp_path)
     with TestClient(create_app()) as client:
         response = client.post("/predict", json=_image_payload(channels=3))
+
+    assert response.status_code == 422
+
+
+def test_predict_accepts_tif_upload(monkeypatch, tmp_path):
+    _configure_monitor(monkeypatch, tmp_path)
+    checkpoint_path = tmp_path / "controlled-test-checkpoint.pth"
+    _write_controlled_checkpoint(checkpoint_path)
+    monkeypatch.setenv("EUROSAT_MS_CHECKPOINT_PATH", str(checkpoint_path))
+
+    with TestClient(create_app()) as client:
+        response = client.post("/predict", json=_tif_payload())
+
+    assert response.status_code == 200
+    assert response.json()["predicted_class"] == "class_b"
+
+
+def test_predict_rejects_tif_with_wrong_band_count(monkeypatch, tmp_path):
+    _configure_monitor(monkeypatch, tmp_path)
+    with TestClient(create_app()) as client:
+        response = client.post("/predict", json=_tif_payload(channels=3))
 
     assert response.status_code == 422
 

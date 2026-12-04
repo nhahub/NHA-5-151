@@ -1,2 +1,12 @@
 {"timestamp":"2026-12-01T22:38:34.304770Z","predicted_class":"SeaLake","confidence":0.9396682977676392}
 {"timestamp":"2026-12-01T22:52:03.248123Z","predicted_class":"Forest","confidence":0.9616521596908569}
+{"timestamp":"2026-12-02T21:06:09.057323Z","predicted_class":"River","confidence":0.9962483048439026}
+{"timestamp":"2026-12-02T21:09:18.290410Z","predicted_class":"River","confidence":0.9962483048439026}
+{"timestamp":"2026-12-02T21:09:21.533541Z","predicted_class":"River","confidence":0.9962483048439026}
+{"timestamp":"2026-12-02T21:09:38.546924Z","predicted_class":"River","confidence":0.993500292301178}
+{"timestamp":"2026-12-02T21:12:35.629358Z","predicted_class":"SeaLake","confidence":0.9613821506500244}
+{"timestamp":"2026-12-02T21:15:33.529889Z","predicted_class":"Pasture","confidence":0.8918527960777283}
+{"timestamp":"2026-12-02T21:16:33.959010Z","predicted_class":"Pasture","confidence":0.684364914894104}
+{"timestamp":"2026-12-02T21:16:51.488113Z","predicted_class":"Pasture","confidence":0.9780018925666809}
+{"timestamp":"2026-12-02T22:55:51.526791Z","predicted_class":"Pasture","confidence":0.6974248290061951}
+{"timestamp":"2026-12-02T22:55:54.107475Z","predicted_class":"Pasture","confidence":0.6974248290061951}
