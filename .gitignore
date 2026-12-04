@@ -23,3 +23,4 @@ mlruns/
 .DS_Store
 .pytest_cache/
 *.egg-info/
+outputs/predictions.jsonl
