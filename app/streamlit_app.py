@@ -29,7 +29,15 @@ from app.inference import convert_multispectral_tiff_to_npy
 from src.dataset_ms import SENTINEL2_BAND_ORDER
 
 
-DEFAULT_API_URL = os.getenv("EUROSAT_MS_API_URL", "http://127.0.0.1:8000").rstrip("/")
+def _configured_api_url():
+    fallback = os.getenv("EUROSAT_MS_API_URL", "http://127.0.0.1:8000")
+    try:
+        return str(st.secrets.get("EUROSAT_MS_API_URL", fallback)).rstrip("/")
+    except FileNotFoundError:
+        return fallback.rstrip("/")
+
+
+DEFAULT_API_URL = _configured_api_url()
 ASSET_DIR = Path(__file__).resolve().parent / "assets" / "classes"
 TRAINING_CLASSES = (
     "AnnualCrop",
