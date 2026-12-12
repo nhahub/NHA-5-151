@@ -418,8 +418,8 @@ def _analyse(api_url, file_bytes, layout):
 
 def _empty_hero_html(band_count, class_count, monitored, window, threshold, accuracy=None):
     accuracy_chip = (
-        f'<div class="c2">recorded evaluation on the EuroSAT test split: '
-        f'{accuracy * 100:.2f}%</div>'
+        f'<div class="c2">PCA SmallCNN · 4 PCs · '
+        f'{accuracy * 100:.2f}% recorded test accuracy</div>'
         if accuracy
         else ""
     )
@@ -683,7 +683,7 @@ def _hero_html(prediction, preview, filename, meta, threshold, latency, model_la
         else '<div class="c1 alert"><i></i>Below threshold</div>'
     )
     accuracy_text = (
-        f" · recorded evaluation on the EuroSAT test split: <b>{accuracy * 100:.2f}%</b>"
+        f" · PCA SmallCNN · 4 PCs · <b>{accuracy * 100:.2f}%</b> recorded test accuracy"
         if accuracy
         else ""
     )
@@ -847,25 +847,8 @@ def _classes_html(predicted_class):
 """
 
 
-def _test_accuracy():
-    path = PROJECT_ROOT / "outputs" / "evaluation" / "evaluation_summary.json"
-    try:
-        summary = json.loads(path.read_text())
-    except (OSError, ValueError):
-        return None
-    percent = summary.get("test_accuracy_percent")
-    samples = summary.get("test_samples")
-    if percent is None or samples is None:
-        return None
-    return f"<b>{percent:.2f}%</b> test accuracy on {samples:,} images"
-
-
 def _footer_html():
-    pieces = ["EuroSAT · 27,000 tiles · 10 classes"]
-    accuracy = _test_accuracy()
-    if accuracy:
-        pieces.append(accuracy)
-    pieces.append("single seed 42")
+    pieces = ["EuroSAT · 27,000 tiles · 10 classes", "single seed 42"]
     return '<div class="foot">' + " · ".join(pieces) + "</div>"
 
 
