@@ -54,7 +54,7 @@ Ramez Hesham · Malak Mohamed · Rawda Mohamed · Hazem Saadeldin · Walaa Moham
 │   └── test_dataset.py         quick sanity check for loaders/splits
 ├── notebooks/            EDA, NDVI, PCA, hierarchical walkthroughs
 ├── outputs/              metrics, confusion matrices, PCA and comparison results
-├── reports/              EDA figures/tables, Final_Report.pdf, DEPI team material
+├── reports/              EDA figures/tables, Final report.pdf, DEPI team material
 ├── .streamlit/           Streamlit theme and server config
 ├── tests/                pytest suite (13 modules, 93 tests)
 └── requirements.txt
